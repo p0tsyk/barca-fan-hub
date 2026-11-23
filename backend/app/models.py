@@ -189,7 +189,8 @@ class ProductVariant(db.Model):
     size = db.Column(db.String(10), nullable=False)
     stock = db.Column(db.Integer, nullable=False, default=0)
 
-    product = db.relationship("Product")
+    product = db.relationship("Product", overlaps="variants")
+    
 
 
 class DeliveryRegion(db.Model):
@@ -229,3 +230,14 @@ class OrderItem(db.Model):
                            nullable=False)
     quantity = db.Column(db.Integer, nullable=False)
     price_at_purchase = db.Column(db.Numeric(10, 2), nullable=False)
+
+class LineupLike(db.Model):
+    __tablename__ = "lineup_likes"
+    id = db.Column(db.Integer, primary_key=True)
+    lineup_id = db.Column(db.Integer,
+                          db.ForeignKey("lineups.id", ondelete="CASCADE"),
+                          nullable=False)
+    user_id = db.Column(db.Integer,
+                        db.ForeignKey("users.id", ondelete="CASCADE"),
+                        nullable=False)
+    __table_args__ = (db.UniqueConstraint("lineup_id", "user_id"),)

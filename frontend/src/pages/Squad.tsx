@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 type Player = {
   id: number; shirt_number: number; name: string; position_group: string;
   positions: string[]; nationality: string; status: string;
 };
 
-const STATUS: Record<string, { label: string; color: string }> = {
-  available: { label: "Available", color: "#12B76A" },
-  injured: { label: "Injured", color: "#F04438" },
-  doubtful: { label: "Doubtful", color: "#EAAA08" },
-  suspended: { label: "Suspended", color: "#F79009" },
-};
+const ORDER = ["GK", "DEF", "MID", "FWD"];
 
 export default function Squad() {
   const [players, setPlayers] = useState<Player[]>([]);
@@ -19,20 +15,39 @@ export default function Squad() {
     fetch("/api/players").then((r) => r.json()).then(setPlayers);
   }, []);
 
+  const sorted = [...players].sort(
+    (a, b) => ORDER.indexOf(a.position_group) - ORDER.indexOf(b.position_group)
+      || a.shirt_number - b.shirt_number,
+  );
+
   return (
     <>
       <h1>Squad</h1>
+      <p className="muted">Кликни по игроку, чтобы открыть профиль с оценками болельщиков</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
-        {players.map((p) => (
-          <article key={p.id} className="card" style={{ margin: 0 }}>
-            <strong>#{p.shirt_number} {p.name}</strong>
-            <p className="muted" style={{ margin: "6px 0" }}>
-              {p.position_group} · {p.positions.join(", ")} · {p.nationality}
-            </p>
-            <span className="badge" style={{ background: STATUS[p.status]?.color ?? "#667085" }}>
-              {STATUS[p.status]?.label ?? p.status}
-            </span>
-          </article>
+        {sorted.map((p) => (
+          <Link key={p.id} to={`/players/${p.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+            <article className="card" style={{ margin: 0, cursor: "pointer", display: "flex", gap: 12, alignItems: "center" }}>
+              <div style={{
+                width: 44, height: 44, borderRadius: "50%", background: "#A50044", color: "#fff",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontWeight: 800, fontSize: 18, flexShrink: 0,
+              }}>
+                {p.shirt_number}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {p.name}
+                </strong>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  {p.positions?.join(", ") || p.position_group} · {p.nationality}
+                </span>
+              </div>
+              {p.status === "injured" && (
+                <span className="badge" style={{ background: "#F04438" }}>травма</span>
+              )}
+            </article>
+          </Link>
         ))}
       </div>
     </>

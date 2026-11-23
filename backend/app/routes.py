@@ -2,10 +2,10 @@ from flask import Blueprint, jsonify, request
 
 from .auth import require_auth
 from .extensions import db
-from .models import Lineup, LineupItem, Match, Player, Post, Product, Source
-from .models import (DeliveryRegion, Lineup, LineupItem, Match, Order, OrderItem, Player, Post, Product, ProductVariant, Source)
-from .models import (Comment, DeliveryRegion, Lineup, LineupItem, Match, Order,
-                     OrderItem, Player, Post, Product, ProductVariant, Source, User)
+from .models import (Comment, DeliveryRegion, Lineup, LineupItem, Match,
+                     MatchVote, Order, OrderItem, Player, Post, Product,
+                     ProductVariant, Source, User)
+
 api = Blueprint("api", __name__)
 
 
@@ -24,6 +24,40 @@ def list_posts():
     return jsonify([p.to_dict() for p in posts])
 
 
+@api.get("/posts/<int:post_id>/comments")
+def get_comments(post_id):
+    comments = Comment.query.filter_by(post_id=post_id, is_hidden=False).order_by(
+        Comment.created_at.desc()).all()
+    result = []
+    for c in comments:
+        author = db.session.get(User, c.user_id)
+        result.append({
+            "id": c.id,
+            "content": c.content,
+            "created_at": str(c.created_at),
+            "author": author.username if author else "Аноним",
+        })
+    return jsonify(result)
+
+
+@api.post("/posts/<int:post_id>/comments")
+@require_auth
+def add_comment(post_id):
+    data = request.get_json(silent=True) or {}
+    content = (data.get("content") or "").strip()
+    if not content:
+        return jsonify({"error": "Комментарий не может быть пустым"}), 400
+    comment = Comment(user_id=request.user_id, post_id=post_id, content=content)
+    db.session.add(comment)
+    db.session.commit()
+    return jsonify({
+        "id": comment.id,
+        "content": comment.content,
+        "created_at": str(comment.created_at),
+        "author": request.username,
+    }), 201
+
+
 @api.get("/sources")
 def list_sources():
     return jsonify([s.to_dict() for s in Source.query.all()])
@@ -37,6 +71,59 @@ def list_matches():
         query = query.filter_by(status=status)
     matches = query.order_by(Match.kickoff_at.desc()).all()
     return jsonify([m.to_dict() for m in matches])
+
+
+@api.get("/matches/<int:mid>")
+def get_match(mid):
+    m = Match.query.get_or_404(mid)
+    return jsonify(m.to_dict())
+
+
+@api.get("/matches/<int:mid>/votes")
+def get_votes(mid):
+    rows = db.session.query(
+        MatchVote.player_id,
+        Player.name,
+        Player.shirt_number,
+        db.func.avg(MatchVote.rating).label("avg_rating"),
+        db.func.count(MatchVote.id).label("vote_count"),
+    ).join(Player, Player.id == MatchVote.player_id).filter(
+        MatchVote.match_id == mid
+    ).group_by(
+        MatchVote.player_id, Player.name, Player.shirt_number
+    ).order_by(db.func.avg(MatchVote.rating).desc()).all()
+    return jsonify([
+        {"player_id": r.player_id, "name": r.name,
+         "shirt_number": r.shirt_number,
+         "avg_rating": round(float(r.avg_rating), 2),
+         "vote_count": r.vote_count}
+        for r in rows
+    ])
+
+
+@api.post("/matches/<int:mid>/vote")
+@require_auth
+def vote_player(mid):
+    data = request.get_json(silent=True) or {}
+    player_id = data.get("player_id")
+    rating = data.get("rating")
+    if not player_id or not rating:
+        return jsonify({"error": "Нужны player_id и rating"}), 400
+    try:
+        rating = int(rating)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Рейтинг должен быть числом"}), 400
+    if not 1 <= rating <= 10:
+        return jsonify({"error": "Рейтинг должен быть от 1 до 10"}), 400
+    existing = MatchVote.query.filter_by(
+        match_id=mid, user_id=request.user_id, player_id=player_id).first()
+    if existing:
+        return jsonify({"error": "Вы уже голосовали за этого игрока"}), 409
+    vote = MatchVote(match_id=mid, user_id=request.user_id,
+                     player_id=player_id, rating=rating)
+    db.session.add(vote)
+    db.session.commit()
+    return jsonify({"ok": True, "rating": rating}), 201
 
 
 @api.get("/players")
@@ -54,77 +141,6 @@ def list_products():
     return jsonify([p.to_dict() for p in
                     Product.query.filter_by(is_available=True).all()])
 
-
-@api.post("/lineups")
-@require_auth
-def create_lineup():
-    data = request.get_json(silent=True) or {}
-    formation = data.get("formation") or "4-3-3"
-    title = (data.get("title") or f"Мой {formation}")[:120]
-    match_id = data.get("match_id")
-    slots = data.get("slots") or {}  # { "GK": player_id, "ST": player_id, ... }
-
-    if len(slots) != 11:
-        return jsonify({"error": "Нужно ровно 11 игроков"}), 400
-
-    lineup = Lineup(user_id=request.user_id, match_id=match_id,
-                    formation=formation, title=title)
-    db.session.add(lineup)
-    db.session.flush()
-
-    for role_label, player_id in slots.items():
-        if player_id is None:
-            continue
-        player = Player.query.get(player_id)
-        if not player:
-            return jsonify({"error": f"Игрок #{player_id} не найден"}), 404
-        db.session.add(LineupItem(
-            lineup_id=lineup.id, player_id=player.id,
-            role_label=role_label[:10], x=0, y=0,
-        ))
-    db.session.commit()
-    return jsonify({"id": lineup.id, "title": lineup.title, "formation": lineup.formation}), 201
-
-
-@api.get("/lineups")
-@require_auth
-def my_lineups():
-    items = Lineup.query.filter_by(user_id=request.user_id).order_by(
-        Lineup.created_at.desc()).all()
-    return jsonify([_lineup_dict(l) for l in items])
-
-
-@api.get("/lineups/<int:lid>")
-def get_lineup(lid):
-    l = Lineup.query.get_or_404(lid)
-    return jsonify(_lineup_dict(l, with_items=True))
-
-
-@api.delete("/lineups/<int:lid>")
-@require_auth
-def delete_lineup(lid):
-    l = Lineup.query.get_or_404(lid)
-    if l.user_id != request.user_id:
-        return jsonify({"error": "Не твой состав"}), 403
-    db.session.delete(l)
-    db.session.commit()
-    return jsonify({"ok": True})
-
-
-def _lineup_dict(l, with_items=False):
-    d = {"id": l.id, "title": l.title, "formation": l.formation,
-         "match_id": l.match_id, "is_public": l.is_public,
-         "likes_count": l.likes_count,
-         "created_at": str(l.created_at),
-         "author": l.user.username if l.user else None}
-    if with_items:
-        d["items"] = [
-            {"id": it.id, "player_id": it.player_id,
-             "role_label": it.role_label, "x": it.x, "y": it.y,
-             "player": it.player.to_dict() if it.player else None}
-            for it in l.items
-        ]
-    return d
 
 @api.get("/delivery-regions")
 def list_regions():
@@ -180,6 +196,102 @@ def my_orders():
     return jsonify([_order_dict(o) for o in orders])
 
 
+@api.post("/lineups")
+@require_auth
+def create_lineup():
+    data = request.get_json(silent=True) or {}
+    formation = data.get("formation") or "4-3-3"
+    title = (data.get("title") or f"Мой {formation}")[:120]
+    match_id = data.get("match_id")
+    slots = data.get("slots") or {}
+
+    if len(slots) != 11:
+        return jsonify({"error": "Нужно ровно 11 игроков"}), 400
+
+    lineup = Lineup(user_id=request.user_id, match_id=match_id,
+                    formation=formation, title=title)
+    db.session.add(lineup)
+    db.session.flush()
+
+    for role_label, player_id in slots.items():
+        if player_id is None:
+            continue
+        player = Player.query.get(player_id)
+        if not player:
+            return jsonify({"error": f"Игрок #{player_id} не найден"}), 404
+        db.session.add(LineupItem(
+            lineup_id=lineup.id, player_id=player.id,
+            role_label=role_label[:10], x=0, y=0))
+    db.session.commit()
+    return jsonify({"id": lineup.id, "title": lineup.title,
+                    "formation": lineup.formation}), 201
+
+
+@api.get("/lineups")
+@require_auth
+def my_lineups():
+    items = Lineup.query.filter_by(user_id=request.user_id).order_by(
+        Lineup.created_at.desc()).all()
+    return jsonify([_lineup_dict(l) for l in items])
+
+
+@api.get("/lineups/<int:lid>")
+def get_lineup(lid):
+    l = Lineup.query.get_or_404(lid)
+    return jsonify(_lineup_dict(l, with_items=True))
+
+
+@api.delete("/lineups/<int:lid>")
+@require_auth
+def delete_lineup(lid):
+    l = Lineup.query.get_or_404(lid)
+    if l.user_id != request.user_id:
+        return jsonify({"error": "Не твой состав"}), 403
+    db.session.delete(l)
+    db.session.commit()
+    return jsonify({"ok": True})
+@api.get("/lineups/public")
+def public_lineups():
+    items = Lineup.query.filter_by(is_public=True).order_by(
+        Lineup.likes_count.desc(), Lineup.created_at.desc()).limit(20).all()
+    return jsonify([_lineup_dict(l) for l in items])
+
+
+@api.post("/lineups/<int:lid>/like")
+@require_auth
+def like_lineup(lid):
+    lineup = Lineup.query.get_or_404(lid)
+    existing = LineupLike.query.filter_by(
+        lineup_id=lid, user_id=request.user_id).first()
+    if existing:
+        db.session.delete(existing)
+        lineup.likes_count = max(0, (lineup.likes_count or 0) - 1)
+        liked = False
+    else:
+        db.session.add(LineupLike(lineup_id=lid, user_id=request.user_id))
+        lineup.likes_count = (lineup.likes_count or 0) + 1
+        liked = True
+    db.session.commit()
+    return jsonify({"liked": liked, "likes_count": lineup.likes_count})
+
+
+def _lineup_dict(l, with_items=False):
+    author = db.session.get(User, l.user_id) if l.user_id else None
+    d = {"id": l.id, "title": l.title, "formation": l.formation,
+         "match_id": l.match_id, "is_public": l.is_public,
+         "likes_count": l.likes_count,
+         "created_at": str(l.created_at),
+         "author": author.username if author else None}
+    if with_items:
+        d["items"] = [
+            {"id": it.id, "player_id": it.player_id,
+             "role_label": it.role_label, "x": it.x, "y": it.y,
+             "player": it.player.to_dict() if it.player else None}
+            for it in l.items
+        ]
+    return d
+
+
 def _order_dict(o):
     return {"id": o.id, "status": o.status,
             "tracking_number": o.tracking_number,
@@ -192,39 +304,27 @@ def _order_dict(o):
                        "quantity": i.quantity,
                        "price": float(i.price_at_purchase)} for i in o.items]}
 
-@api.get("/posts/<int:post_id>/comments")
-def get_comments(post_id):
-    comments = Comment.query.filter_by(post_id=post_id, is_hidden=False).order_by(
-        Comment.created_at.desc()
-    ).all()
-    
-    result = []
-    for c in comments:
-        result.append({
-            "id": c.id,
-            "content": c.content,
-            "created_at": str(c.created_at),
-            "author": c.user.username if c.user else "Аноним"
-        })
-    return jsonify(result)
 
-
-@api.post("/posts/<int:post_id>/comments")
-@require_auth
-def add_comment(post_id):
-    data = request.get_json(silent=True) or {}
-    content = (data.get("content") or "").strip()
-    
-    if not content:
-        return jsonify({"error": "Комментарий не может быть пустым"}), 400
-    
-    comment = Comment(user_id=request.user_id, post_id=post_id, content=content)
-    db.session.add(comment)
-    db.session.commit()
-    
+@api.get("/players/<int:pid>/stats")
+def player_stats(pid):
+    rows = db.session.query(
+        MatchVote.match_id,
+        Match.competition,
+        Match.kickoff_at,
+        db.func.avg(MatchVote.rating).label("avg_rating"),
+        db.func.count(MatchVote.id).label("cnt"),
+    ).join(Match, Match.id == MatchVote.match_id).filter(
+        MatchVote.player_id == pid
+    ).group_by(MatchVote.match_id, Match.competition,
+               Match.kickoff_at).order_by(Match.kickoff_at.desc()).all()
+    overall = db.session.query(
+        db.func.avg(MatchVote.rating), db.func.count(MatchVote.id)
+    ).filter_by(player_id=pid).one()
     return jsonify({
-        "id": comment.id,
-        "content": comment.content,
-        "created_at": str(comment.created_at),
-        "author": request.username
-    }), 201
+        "avg_rating": round(float(overall[0]), 2) if overall[0] else None,
+        "votes_total": overall[1] or 0,
+        "by_match": [{"match_id": r.match_id, "competition": r.competition,
+                      "kickoff_at": str(r.kickoff_at),
+                      "avg_rating": round(float(r.avg_rating), 2), "votes": r.cnt}
+                     for r in rows],
+    })

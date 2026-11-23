@@ -136,3 +136,185 @@ h1 { color: var(--garnet); }
 }
 
 .bench-item.selected { outline: 2px solid var(--garnet); }
+
+.card,
+.btn,
+.bench-item,
+.input,
+.navbar a,
+.slot .circle,
+.slot .label {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    filter 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.14);
+}
+
+.btn:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 6px 14px rgba(165, 0, 68, 0.25);
+}
+.btn:active {
+  transform: scale(0.95);
+}
+.btn:disabled {
+  filter: grayscale(0.6);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bench-item:hover {
+  transform: translateX(4px);
+  border-color: #a50044;
+}
+.bench-item:active {
+  cursor: grabbing;
+}
+
+.slot:hover .circle {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.navbar nav a {
+  position: relative;
+}
+.navbar nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 2px;
+  width: 0;
+  background: #a50044;
+  transition: width 0.22s ease;
+}
+.navbar nav a:hover::after,
+.navbar nav a.active::after {
+  width: 100%;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #a50044;
+  box-shadow: 0 0 0 3px rgba(165, 0, 68, 0.15);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.container > * {
+  animation: fadeInUp 0.4s ease backwards;
+}
+.container .card:nth-child(2) { animation-delay: 0.06s; }
+.container .card:nth-child(3) { animation-delay: 0.12s; }
+.container .card:nth-child(4) { animation-delay: 0.18s; }
+.container .card:nth-child(5) { animation-delay: 0.24s; }
+.container .card:nth-child(n + 6) { animation-delay: 0.3s; }
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.06); }
+}
+.badge-live {
+  animation: livePulse 1.5s ease-in-out infinite;
+}
+
+:root {
+  --barca-blue: #004d98;
+  --barca-garnet: #a50044;
+  --barca-gold: #edbb23;
+}
+
+body {
+  background: #f2f5fa;
+}
+
+.navbar {
+  background:
+    repeating-linear-gradient(90deg,
+      var(--barca-garnet) 0 48px,
+      var(--barca-blue) 48px 96px)
+      left bottom / 100% 4px no-repeat,
+    var(--barca-blue);
+  box-shadow: 0 2px 12px rgba(0, 30, 80, 0.3);
+}
+.navbar .logo {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.navbar nav a {
+  color: rgba(255, 255, 255, 0.85);
+}
+.navbar nav a:hover {
+  color: #fff;
+}
+.navbar nav a.active {
+  color: #fff;
+  font-weight: 700;
+}
+.navbar nav a::after {
+  background: var(--barca-gold);
+}
+.navbar .muted {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+h1 {
+  background: linear-gradient(90deg, var(--barca-blue), var(--barca-garnet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn {
+  background: linear-gradient(135deg, var(--barca-blue), var(--barca-garnet));
+  color: #fff;
+  border: none;
+}
+.btn:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 6px 16px rgba(0, 77, 152, 0.35);
+}
+
+.card {
+  border-top: 3px solid var(--barca-garnet);
+}
+
+.slot:not(.empty) .circle {
+  background: var(--barca-garnet);
+  border: 2px solid #fff;
+  color: #fff;
+}
+
+a {
+  color: var(--barca-blue);
+}
+.input:focus {
+  border-color: var(--barca-blue);
+  box-shadow: 0 0 0 3px rgba(0, 77, 152, 0.15);
+}
+.bench-item:hover {
+  border-color: var(--barca-blue);
+}
+
+::selection {
+  background: var(--barca-garnet);
+  color: #fff;
+}
