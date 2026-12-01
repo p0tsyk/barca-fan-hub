@@ -31,7 +31,6 @@ TEAMS = [
 REGIONS = [("Europe", 9.0), ("CIS", 14.0), ("North America", 19.0),
            ("South America", 19.0), ("Asia", 22.0)]
 
-# (номер, имя, группа, страна, статус, [позиции])
 PLAYERS = [
     (13, "Wojciech Szczęsny", "GK", "Poland", "available", ["GK"]),
     (1, "Joan García", "GK", "Spain", "injured", ["GK"]),

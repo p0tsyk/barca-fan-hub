@@ -139,7 +139,6 @@ export default function Builder() {
     setNotice(null);
   };
 
-  // Логика pointer-drag: зажатие -> движение > 6px -> перетаскивание -> отпускание
   useEffect(() => {
     if (!pending) return;
 
@@ -177,7 +176,6 @@ export default function Builder() {
           }
         }
       } else {
-        // это был клик, а не перетаскивание
         if (pending.from === "bench") {
           setSelected((sel) => (sel === pending.playerId ? null : pending.playerId));
         } else {
@@ -196,7 +194,6 @@ export default function Builder() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, slots, players, assign]);
 
   const beginPointer = (e: React.PointerEvent, playerId: number, from: string) => {

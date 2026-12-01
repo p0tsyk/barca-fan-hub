@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useLang } from "../i18n";
 
 type Player = {
   id: number; shirt_number: number; name: string; position_group: string;
@@ -9,6 +10,7 @@ type Player = {
 const ORDER = ["GK", "DEF", "MID", "FWD"];
 
 export default function Squad() {
+  const { t } = useLang();
   const [players, setPlayers] = useState<Player[]>([]);
 
   useEffect(() => {
@@ -22,8 +24,8 @@ export default function Squad() {
 
   return (
     <>
-      <h1>Squad</h1>
-      <p className="muted">Кликни по игроку, чтобы открыть профиль с оценками болельщиков</p>
+      <h1>{t("squad_title")}</h1>
+      <p className="muted">{t("squad_hint")}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
         {sorted.map((p) => (
           <Link key={p.id} to={`/players/${p.id}`} style={{ textDecoration: "none", color: "inherit" }}>
@@ -44,7 +46,7 @@ export default function Squad() {
                 </span>
               </div>
               {p.status === "injured" && (
-                <span className="badge" style={{ background: "#F04438" }}>травма</span>
+                <span className="badge" style={{ background: "#F04438" }}>{t("squad_injured")}</span>
               )}
             </article>
           </Link>

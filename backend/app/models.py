@@ -33,6 +33,7 @@ class Team(db.Model):
     code = db.Column(db.String(10))
     country = db.Column(db.String(60))
     stadium = db.Column(db.String(120))
+    logo_url = db.Column(db.String(500))
 
 
 class PlayerPosition(db.Model):

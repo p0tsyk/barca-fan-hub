@@ -2,9 +2,9 @@ from flask import Blueprint, jsonify, request
 
 from .auth import require_auth
 from .extensions import db
-from .models import (Comment, DeliveryRegion, Lineup, LineupItem, Match,
-                     MatchVote, Order, OrderItem, Player, Post, Product,
-                     ProductVariant, Source, User)
+from .models import (Comment, DeliveryRegion, Lineup, LineupItem, LineupLike,
+                     Match, MatchVote, Order, OrderItem, Player, Post,
+                     Product, ProductVariant, Source, Team, User)
 
 api = Blueprint("api", __name__)
 
@@ -63,6 +63,12 @@ def list_sources():
     return jsonify([s.to_dict() for s in Source.query.all()])
 
 
+@api.get("/teams")
+def list_teams():
+    return jsonify([{"id": t.id, "name": t.name, "logo_url": t.logo_url}
+                    for t in Team.query.all()])
+
+
 @api.get("/matches")
 def list_matches():
     query = Match.query
@@ -76,7 +82,12 @@ def list_matches():
 @api.get("/matches/<int:mid>")
 def get_match(mid):
     m = Match.query.get_or_404(mid)
-    return jsonify(m.to_dict())
+    d = m.to_dict()
+    home = db.session.get(Team, m.home_team_id)
+    away = db.session.get(Team, m.away_team_id)
+    d["home_team_logo"] = home.logo_url if home else None
+    d["away_team_logo"] = away.logo_url if away else None
+    return jsonify(d)
 
 
 @api.get("/matches/<int:mid>/votes")
@@ -134,6 +145,31 @@ def list_players():
         query = query.filter_by(position_group=group)
     players = query.order_by(Player.shirt_number).all()
     return jsonify([p.to_dict() for p in players])
+
+
+@api.get("/players/<int:pid>/stats")
+def player_stats(pid):
+    rows = db.session.query(
+        MatchVote.match_id,
+        Match.competition,
+        Match.kickoff_at,
+        db.func.avg(MatchVote.rating).label("avg_rating"),
+        db.func.count(MatchVote.id).label("cnt"),
+    ).join(Match, Match.id == MatchVote.match_id).filter(
+        MatchVote.player_id == pid
+    ).group_by(MatchVote.match_id, Match.competition,
+               Match.kickoff_at).order_by(Match.kickoff_at.desc()).all()
+    overall = db.session.query(
+        db.func.avg(MatchVote.rating), db.func.count(MatchVote.id)
+    ).filter_by(player_id=pid).one()
+    return jsonify({
+        "avg_rating": round(float(overall[0]), 2) if overall[0] else None,
+        "votes_total": overall[1] or 0,
+        "by_match": [{"match_id": r.match_id, "competition": r.competition,
+                      "kickoff_at": str(r.kickoff_at),
+                      "avg_rating": round(float(r.avg_rating), 2), "votes": r.cnt}
+                     for r in rows],
+    })
 
 
 @api.get("/products")
@@ -235,6 +271,13 @@ def my_lineups():
     return jsonify([_lineup_dict(l) for l in items])
 
 
+@api.get("/lineups/public")
+def public_lineups():
+    items = Lineup.query.filter_by(is_public=True).order_by(
+        Lineup.likes_count.desc(), Lineup.created_at.desc()).limit(20).all()
+    return jsonify([_lineup_dict(l) for l in items])
+
+
 @api.get("/lineups/<int:lid>")
 def get_lineup(lid):
     l = Lineup.query.get_or_404(lid)
@@ -250,11 +293,6 @@ def delete_lineup(lid):
     db.session.delete(l)
     db.session.commit()
     return jsonify({"ok": True})
-@api.get("/lineups/public")
-def public_lineups():
-    items = Lineup.query.filter_by(is_public=True).order_by(
-        Lineup.likes_count.desc(), Lineup.created_at.desc()).limit(20).all()
-    return jsonify([_lineup_dict(l) for l in items])
 
 
 @api.post("/lineups/<int:lid>/like")
@@ -303,28 +341,3 @@ def _order_dict(o):
                        "size": i.variant.size if i.variant else None,
                        "quantity": i.quantity,
                        "price": float(i.price_at_purchase)} for i in o.items]}
-
-
-@api.get("/players/<int:pid>/stats")
-def player_stats(pid):
-    rows = db.session.query(
-        MatchVote.match_id,
-        Match.competition,
-        Match.kickoff_at,
-        db.func.avg(MatchVote.rating).label("avg_rating"),
-        db.func.count(MatchVote.id).label("cnt"),
-    ).join(Match, Match.id == MatchVote.match_id).filter(
-        MatchVote.player_id == pid
-    ).group_by(MatchVote.match_id, Match.competition,
-               Match.kickoff_at).order_by(Match.kickoff_at.desc()).all()
-    overall = db.session.query(
-        db.func.avg(MatchVote.rating), db.func.count(MatchVote.id)
-    ).filter_by(player_id=pid).one()
-    return jsonify({
-        "avg_rating": round(float(overall[0]), 2) if overall[0] else None,
-        "votes_total": overall[1] or 0,
-        "by_match": [{"match_id": r.match_id, "competition": r.competition,
-                      "kickoff_at": str(r.kickoff_at),
-                      "avg_rating": round(float(r.avg_rating), 2), "votes": r.cnt}
-                     for r in rows],
-    })

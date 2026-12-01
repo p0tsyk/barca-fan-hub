@@ -2,7 +2,7 @@ name: Matches Sync
 
 on:
   schedule:
-    - cron: "30 */6 * * *"   # каждые 6 часов, со сдвигом от новостного
+    - cron: "30 */6 * * *"   
   workflow_dispatch:
 
 jobs:

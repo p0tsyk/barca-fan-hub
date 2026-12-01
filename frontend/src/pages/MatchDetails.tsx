@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 
 type Match = {
   id: number; competition: string; home_team: string; away_team: string;
+  home_team_logo: string | null; away_team_logo: string | null;
   stadium: string; kickoff_at: string; status: string;
   home_score: number | null; away_score: number | null;
 };
@@ -69,19 +70,33 @@ export default function MatchDetails() {
 
   return (
     <>
-      <h1 style={{ marginBottom: 8 }}>{match.home_team} vs {match.away_team}</h1>
-      <p className="muted" style={{ marginBottom: 24 }}>
+      {/* Шапка с эмблемами и счётом */}
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 40, marginBottom: 8 }}>
+        <div style={{ textAlign: "center", width: 160 }}>
+          {match.home_team_logo && (
+            <img src={match.home_team_logo} alt="" style={{ width: 72, height: 72, objectFit: "contain", marginBottom: 8 }} />
+          )}
+          <div style={{ fontWeight: 700, fontSize: 18 }}>{match.home_team}</div>
+        </div>
+        <div style={{ textAlign: "center", minWidth: 90 }}>
+          {isFinished ? (
+            <div style={{ fontSize: 42, fontWeight: 800, color: "#A50044" }}>
+              {match.home_score} : {match.away_score}
+            </div>
+          ) : (
+            <div style={{ fontSize: 26, fontWeight: 800, color: "#667085" }}>vs</div>
+          )}
+        </div>
+        <div style={{ textAlign: "center", width: 160 }}>
+          {match.away_team_logo && (
+            <img src={match.away_team_logo} alt="" style={{ width: 72, height: 72, objectFit: "contain", marginBottom: 8 }} />
+          )}
+          <div style={{ fontWeight: 700, fontSize: 18 }}>{match.away_team}</div>
+        </div>
+      </div>
+      <p className="muted" style={{ textAlign: "center", marginBottom: 24 }}>
         {match.competition} · {new Date(match.kickoff_at).toLocaleString("ru-RU")} · {match.stadium}
       </p>
-
-      {isFinished && (
-        <div className="card" style={{ textAlign: "center", marginBottom: 24 }}>
-          <h2 style={{ margin: 0, fontSize: 48 }}>
-            {match.home_score} : {match.away_score}
-          </h2>
-          <p className="muted" style={{ margin: "8px 0 0" }}>Финальный счёт</p>
-        </div>
-      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <div>
