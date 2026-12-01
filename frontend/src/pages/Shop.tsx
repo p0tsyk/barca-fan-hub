@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useCart } from "../cart";
+import { useLang } from "../i18n";
 
 type Variant = { id: number; size: string; stock: number };
 type Product = {
@@ -8,6 +9,7 @@ type Product = {
 };
 
 export default function Shop() {
+  const { t } = useLang();
   const [products, setProducts] = useState<Product[]>([]);
   const [sizes, setSizes] = useState<Record<number, number>>({});
   const [notice, setNotice] = useState<string | null>(null);
@@ -21,16 +23,16 @@ export default function Shop() {
     const variantId = sizes[p.id] ?? p.variants.find((v) => v.stock > 0)?.id;
     const v = p.variants.find((x) => x.id === variantId);
     if (!v || v.stock === 0) {
-      setNotice(`${p.name}: нет размера в наличии`);
+      setNotice(`${p.name}: ${t("shop_no_size")}`);
       return;
     }
     add({ variantId: v.id, productId: p.id, name: p.name, size: v.size, price: p.price });
-    setNotice(`${p.name} (размер ${v.size}) — в корзине`);
+    setNotice(`${p.name} (${t("shop_size").toLowerCase()} ${v.size}) — ${t("shop_added")}`);
   };
 
   return (
     <>
-      <h1>Fan Shop</h1>
+      <h1>{t("shop_title")}</h1>
       {notice && <p style={{ color: "#12B76A" }}>{notice}</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
         {products.map((p) => {
@@ -44,11 +46,11 @@ export default function Shop() {
                 onChange={(e) => setSizes((s) => ({ ...s, [p.id]: Number(e.target.value) }))}>
                 {p.variants.map((v) => (
                   <option key={v.id} value={v.id} disabled={v.stock === 0}>
-                    Размер {v.size} — {v.stock > 0 ? `в наличии: ${v.stock}` : "нет в наличии"}
+                    {t("shop_size")} {v.size} — {v.stock > 0 ? `${t("shop_in_stock")}: ${v.stock}` : t("shop_out_of_stock")}
                   </option>
                 ))}
               </select>
-              <button className="btn" onClick={() => pick(p)}>В корзину</button>
+              <button className="btn" onClick={() => pick(p)}>{t("shop_add")}</button>
             </article>
           );
         })}

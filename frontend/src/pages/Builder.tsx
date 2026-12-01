@@ -1,15 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import { useLang } from "../i18n";
 
 type Player = {
-  id: number;
-  shirt_number: number;
-  name: string;
-  position_group: string;
-  positions: string[];
-  nationality: string;
-  status: string;
+  id: number; shirt_number: number; name: string; position_group: string;
+  positions: string[]; nationality: string; status: string;
 };
 
 type Slot = { key: string; positions: string[]; x: number; y: number };
@@ -70,15 +66,11 @@ function isCompatible(slot: Slot, player: Player): boolean {
   return player.positions.some((p) => slot.positions.includes(p));
 }
 
-type DragState = {
-  playerId: number;
-  from: "bench" | string;
-  x: number;
-  y: number;
-};
+type DragState = { playerId: number; from: "bench" | string; x: number; y: number };
 
 export default function Builder() {
   const { username } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
   const [players, setPlayers] = useState<Player[]>([]);
   const [formation, setFormation] = useState("4-3-3");
@@ -126,7 +118,7 @@ export default function Builder() {
     if (!player) return;
     if (!isCompatible(slot, player)) {
       const codes = player.positions?.join(", ") || player.position_group;
-      setNotice(`${player.name} (${codes}) не подходит на позицию ${slot.key}`);
+      setNotice(`${player.name} (${codes}) ${t("builder_incompatible")} ${slot.key}`);
       return;
     }
     setAssign((prev) => {
@@ -194,6 +186,7 @@ export default function Builder() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, slots, players, assign]);
 
   const beginPointer = (e: React.PointerEvent, playerId: number, from: string) => {
@@ -208,7 +201,7 @@ export default function Builder() {
       return;
     }
     if (assignedIds.length !== 11) {
-      setNotice("Расставь всех 11 игроков, чтобы сохранить");
+      setNotice(t("builder_need11"));
       return;
     }
     const token = localStorage.getItem("token");
@@ -219,10 +212,10 @@ export default function Builder() {
     });
     if (!r.ok) {
       const d = await r.json();
-      setNotice(d.error ?? "Ошибка сохранения");
+      setNotice(d.error ?? t("builder_need11"));
       return;
     }
-    setNotice("Состав сохранён на сервере!");
+    setNotice(t("builder_saved"));
   };
 
   const dragPlayer = drag ? (players.find((p) => p.id === drag.playerId) ?? null) : null;
@@ -231,21 +224,20 @@ export default function Builder() {
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-        <h1 style={{ margin: 0 }}>Lineup Builder</h1>
+        <h1 style={{ margin: 0 }}>{t("nav_builder")}</h1>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <select className="input" value={formation}
             onChange={(e) => { setFormation(e.target.value); setAssign({}); }}>
             {Object.keys(FORMATIONS).map((f) => <option key={f}>{f}</option>)}
           </select>
           <button className="btn" style={{ background: "#667085" }} onClick={() => setAssign({})}>
-            Сброс
+            {t("builder_reset")}
           </button>
-          <button className="btn" onClick={save}>Сохранить</button>
+          <button className="btn" onClick={save}>{t("builder_save")}</button>
         </div>
       </div>
       <p className="muted">
-        На поле {assignedIds.length}/11 · Зажми фишку игрока и перетащи на слот: она поплывёт за курсором.
-        Брось на скамейку — игрок вернётся в пул. Клик по игроку → клик по слоту тоже работает.
+        {t("builder_on_pitch")} {assignedIds.length}/11 · {t("builder_hint")}
       </p>
       {notice && <p style={{ color: "#F79009" }}>{notice}</p>}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 16 }}>
@@ -283,10 +275,10 @@ export default function Builder() {
           })}
         </div>
         <aside>
-          <h3 style={{ marginTop: 0 }}>Скамейка ({bench.length})</h3>
+          <h3 style={{ marginTop: 0 }}>{t("builder_bench")} ({bench.length})</h3>
           {selectedPlayer && (
             <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>
-              Выбран: <strong>{selectedPlayer.name}</strong> · {selectedPlayer.positions?.join(", ") || selectedPlayer.position_group}
+              {t("builder_selected")}: <strong>{selectedPlayer.name}</strong> · {selectedPlayer.positions?.join(", ") || selectedPlayer.position_group}
             </p>
           )}
           <div
@@ -328,32 +320,15 @@ export default function Builder() {
         >
           <div
             style={{
-              width: 58,
-              height: 58,
-              borderRadius: "50%",
-              background: "#A50044",
-              color: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 800,
-              fontSize: 22,
-              border: "3px solid #fff",
+              width: 58, height: 58, borderRadius: "50%", background: "#A50044", color: "#fff",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontWeight: 800, fontSize: 22, border: "3px solid #fff",
               boxShadow: "0 12px 24px rgba(0,0,0,0.4)",
             }}
           >
             {dragPlayer.shirt_number}
           </div>
-          <div
-            style={{
-              marginTop: 4,
-              fontSize: 12,
-              fontWeight: 700,
-              color: "#fff",
-              textShadow: "0 1px 3px rgba(0,0,0,0.7)",
-              textAlign: "center",
-            }}
-          >
+          <div style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.7)", textAlign: "center" }}>
             {dragPlayer.name}
           </div>
         </div>

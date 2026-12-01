@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { useCart } from "../cart";
+import { useLang } from "../i18n";
 
 type Region = { id: number; region: string; base_price: number };
 
 export default function Cart() {
+  const { t } = useLang();
   const { items, setQty, remove, clear, subtotal } = useCart();
   const { username } = useAuth();
   const navigate = useNavigate();
@@ -39,23 +41,23 @@ export default function Cart() {
     });
     const d = await r.json();
     if (!r.ok) {
-      setNotice(d.error ?? "Ошибка оформления заказа");
+      setNotice(d.error ?? t("cart_error"));
       return;
     }
     clear();
-    setNotice(`Заказ оформлен! Трек-номер: ${d.tracking_number}. Итого: ${d.total_price.toFixed(2)} €`);
+    setNotice(`${t("cart_order_ok")}: ${d.tracking_number}. ${t("cart_total")}: ${d.total_price.toFixed(2)} €`);
   };
 
   return (
     <>
-      <h1>Корзина</h1>
+      <h1>{t("cart_title")}</h1>
       {notice && <p style={{ color: "#12B76A" }}>{notice}</p>}
-      {items.length === 0 && !notice && <p className="muted">Корзина пуста. Загляни в Shop.</p>}
+      {items.length === 0 && !notice && <p className="muted">{t("cart_empty")}</p>}
       {items.map((i) => (
         <article key={i.variantId} className="card" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ flex: 1 }}>
             <strong>{i.name}</strong>
-            <p className="muted" style={{ margin: "2px 0 0" }}>Размер {i.size} · {i.price.toFixed(2)} €</p>
+            <p className="muted" style={{ margin: "2px 0 0" }}>{t("cart_size")} {i.size} · {i.price.toFixed(2)} €</p>
           </div>
           <button className="btn" style={{ background: "#667085", padding: "4px 10px" }}
             onClick={() => setQty(i.variantId, i.qty - 1)}>−</button>
@@ -68,16 +70,16 @@ export default function Cart() {
       ))}
       {items.length > 0 && (
         <div className="card" style={{ maxWidth: 420 }}>
-          <p style={{ margin: "0 0 8px" }}>Товары: <strong>{subtotal.toFixed(2)} €</strong></p>
+          <p style={{ margin: "0 0 8px" }}>{t("cart_items")}: <strong>{subtotal.toFixed(2)} €</strong></p>
           <select className="input" value={regionId} onChange={(e) => setRegionId(Number(e.target.value))}>
             {regions.map((r) => (
-              <option key={r.id} value={r.id}>{r.region} — доставка {r.base_price.toFixed(2)} €</option>
+              <option key={r.id} value={r.id}>{r.region} — {t("cart_delivery")} {r.base_price.toFixed(2)} €</option>
             ))}
           </select>
-          <p style={{ margin: "8px 0" }}>Итого: <strong>{total.toFixed(2)} €</strong></p>
+          <p style={{ margin: "8px 0" }}>{t("cart_total")}: <strong>{total.toFixed(2)} €</strong></p>
           <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn" onClick={checkout}>Оформить заказ</button>
-            <button className="btn" style={{ background: "#667085" }} onClick={clear}>Очистить</button>
+            <button className="btn" onClick={checkout}>{t("cart_checkout")}</button>
+            <button className="btn" style={{ background: "#667085" }} onClick={clear}>{t("cart_clear")}</button>
           </div>
         </div>
       )}

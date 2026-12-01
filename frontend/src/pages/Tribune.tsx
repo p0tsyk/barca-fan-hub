@@ -1,128 +1,107 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth";
+import { useLang } from "../i18n";
 
-type Comment = { id: number; content: string; created_at: string; author: string };
-type Post = { id: number; title: string; content: string; post_type: string; source: any };
+type CommentT = { id: number; content: string; created_at: string; author: string };
+type Post = {
+  id: number; title: string; content: string; post_type: string;
+  source?: { name?: string; tier?: number };
+  source_name?: string; tier?: number;
+};
+
+const TIER_COLORS: Record<number, string> = {
+  1: "#12B76A", 2: "#2E90FA", 3: "#EAB308", 4: "#F97316", 5: "#EF4444",
+};
 
 export default function Tribune() {
+  const { t } = useLang();
   const { username, token } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
-  const [comments, setComments] = useState<Record<number, Comment[]>>({});
-  const [newComment, setNewComment] = useState<Record<number, string>>({});
-  const [loadingComments, setLoadingComments] = useState<Record<number, boolean>>({});
+  const [open, setOpen] = useState<Record<number, boolean>>({});
+  const [comments, setComments] = useState<Record<number, CommentT[]>>({});
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
 
   useEffect(() => {
     fetch("/api/posts").then((r) => r.json()).then(setPosts);
   }, []);
 
-  const loadComments = async (postId: number) => {
-    if (comments[postId] || loadingComments[postId]) return;
-    setLoadingComments((prev) => ({ ...prev, [postId]: true }));
-    
-    const r = await fetch(`/api/posts/${postId}/comments`);
-    const data = await r.json();
-    
-    setComments((prev) => ({ ...prev, [postId]: data }));
-    setLoadingComments((prev) => ({ ...prev, [postId]: false }));
-  };
-
-  const submitComment = async (postId: number) => {
-    if (!username) {
-      alert("Войдите в систему, чтобы комментировать");
+  const toggleComments = async (postId: number) => {
+    if (open[postId]) {
+      setOpen((o) => ({ ...o, [postId]: false }));
       return;
     }
-    const text = newComment[postId]?.trim();
-    if (!text) return;
+    const r = await fetch(`/api/posts/${postId}/comments`);
+    if (r.ok) {
+      const data = await r.json();
+      setComments((c) => ({ ...c, [postId]: data }));
+    }
+    setOpen((o) => ({ ...o, [postId]: true }));
+  };
 
+  const send = async (postId: number) => {
+    const text = (drafts[postId] || "").trim();
+    if (!text || !username) return;
     const r = await fetch(`/api/posts/${postId}/comments`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ content: text }),
     });
-
     if (r.ok) {
-      const added = await r.json();
-      setComments((prev) => ({
-        ...prev,
-        [postId]: [added, ...(prev[postId] || [])],
-      }));
-      setNewComment((prev) => ({ ...prev, [postId]: "" }));
-    } else {
-      const err = await r.json();
-      alert(err.error || "Ошибка отправки");
+      const d = await r.json();
+      setComments((c) => ({ ...c, [postId]: [d, ...(c[postId] || [])] }));
+      setDrafts((dr) => ({ ...dr, [postId]: "" }));
     }
   };
 
   return (
     <>
-      <h1>Tribune</h1>
-      <p className="muted" style={{ marginBottom: 24 }}>
-        Обсуждаем последние новости, инсайды и составы. {!username && "Войдите, чтобы участвовать в дискуссии."}
-      </p>
-      
-      {posts.map((p) => (
-        <article key={p.id} className="card">
-          <h3 style={{ margin: "0 0 8px" }}>{p.title}</h3>
-          <p className="muted" style={{ margin: "0 0 16px" }}>{p.content}</p>
-          
-          <div style={{ borderTop: "1px solid #E4E7EC", paddingTop: 16 }}>
-            <h4 style={{ margin: "0 0 12px", fontSize: 16 }}>Комментарии</h4>
-            
-            {!comments[p.id] && !loadingComments[p.id] && (
-              <button 
-                className="btn" 
-                style={{ padding: "6px 12px", fontSize: 13, background: "#667085" }} 
-                onClick={() => loadComments(p.id)}
-              >
-                Показать комментарии
-              </button>
-            )}
-            
-            {loadingComments[p.id] && <p className="muted">Загрузка...</p>}
-            
-            {comments[p.id] && (
-              <div style={{ marginBottom: 16 }}>
-                {comments[p.id].length === 0 && (
-                  <p className="muted" style={{ fontSize: 14 }}>Пока нет комментариев. Будьте первым!</p>
-                )}
-                {comments[p.id].map((c) => (
-                  <div key={c.id} style={{ marginBottom: 10, padding: 10, background: "#F9FAFB", borderRadius: 8 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <strong style={{ fontSize: 13, color: "#A50044" }}>{c.author}</strong>
-                      <span className="muted" style={{ fontSize: 11 }}>
-                        {new Date(c.created_at).toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                    </div>
-                    <p style={{ margin: "6px 0 0", fontSize: 14, color: "#344054" }}>{c.content}</p>
+      <h1>{t("nav_tribune")}</h1>
+      <p className="muted">{t("tribune_hint")}</p>
+      {posts.map((p) => {
+        const src: any = (p as any).source ?? {};
+        const name = src.name ?? (p as any).source_name ?? "";
+        const tier = src.tier ?? (p as any).tier ?? 3;
+        return (
+          <article key={p.id} className="card">
+            <h3 style={{ margin: "0 0 8px" }}>{p.title}</h3>
+            <p style={{ margin: "0 0 8px" }}>
+              <span className="badge" style={{ background: TIER_COLORS[tier] ?? "#667085" }}>Tier {tier}</span>{" "}
+              <span className="muted" style={{ fontSize: 13 }}>{name} · {p.post_type}</span>
+            </p>
+            <p className="muted" style={{ margin: "0 0 12px" }}>{p.content}</p>
+            <h4 style={{ margin: "0 0 8px" }}>{t("comments_title")}</h4>
+            <button className="btn" style={{ background: "#667085", padding: "6px 12px" }} onClick={() => toggleComments(p.id)}>
+              {open[p.id] ? t("comments_hide") : t("comments_show")}
+            </button>
+            {open[p.id] && (
+              <div style={{ marginTop: 12 }}>
+                {(comments[p.id] || []).length === 0 && <p className="muted">{t("comments_empty")}</p>}
+                {(comments[p.id] || []).map((c) => (
+                  <div key={c.id} style={{ borderLeft: "3px solid #A50044", paddingLeft: 10, marginBottom: 10 }}>
+                    <strong>{c.author}</strong>
+                    <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>
+                      {new Date(c.created_at).toLocaleString("ru-RU")}
+                    </span>
+                    <p style={{ margin: "4px 0 0" }}>{c.content}</p>
                   </div>
                 ))}
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  <input
+                    className="input"
+                    placeholder={username ? t("comments_placeholder") : t("comments_login")}
+                    disabled={!username}
+                    value={drafts[p.id] || ""}
+                    onChange={(e) => setDrafts((dr) => ({ ...dr, [p.id]: e.target.value }))}
+                  />
+                  <button className="btn" onClick={() => send(p.id)} disabled={!username}>
+                    {t("comments_send")}
+                  </button>
+                </div>
               </div>
             )}
-
-            <div style={{ display: "flex", gap: 8 }}>
-              <input
-                className="input"
-                style={{ flex: 1 }}
-                placeholder={username ? "Написать комментарий..." : "Войдите, чтобы комментировать"}
-                value={newComment[p.id] || ""}
-                onChange={(e) => setNewComment((prev) => ({ ...prev, [p.id]: e.target.value }))}
-                disabled={!username}
-                onKeyDown={(e) => e.key === "Enter" && submitComment(p.id)}
-              />
-              <button
-                className="btn"
-                onClick={() => submitComment(p.id)}
-                disabled={!username || !(newComment[p.id]?.trim())}
-              >
-                Отправить
-              </button>
-            </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </>
   );
 }
