@@ -39,7 +39,7 @@ export default function Matches() {
               <strong>{m.competition}</strong>
               <span
                 className={"badge" + (m.status === "live" ? " badge-live" : "")}
-                style={{ background: m.status === "finished" ? "#12B76A" : m.status === "live" ? "#F04438" : "#2E90FA" }}
+                style={{ background: m.status === "finished" ? "#067647" : m.status === "live" ? "#B42318" : "#175CD3" }}
               >
                 {statusLabel(m.status)}
               </span>
@@ -55,7 +55,7 @@ export default function Matches() {
                 {m.status === "finished" ? (
                   <div style={{ fontSize: 26, fontWeight: 800 }}>{m.home_score} : {m.away_score}</div>
                 ) : (
-                  <div style={{ fontSize: 14, color: "#667085" }}>vs</div>
+                  <div style={{ fontSize: 14, color: "#475467" }}>vs</div>
                 )}
               </div>
               <div style={{ textAlign: "center", flex: 1 }}>

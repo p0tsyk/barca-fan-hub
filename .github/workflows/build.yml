@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
@@ -18,11 +19,23 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
       - run: pip install -r backend/requirements.txt
-      - run: python -c "import flask, flask_sqlalchemy; print('deps OK')"
+      - run: python -c "import flask, flask_sqlalchemy, gunicorn; print('deps OK')"
 
   build:
     needs: test
-    if: needs.test.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -f ./Dockerfile -t barca-backend-ci .
+      - name: Build frontend image
+        run: docker build -f ./frontend/Dockerfile --build-arg VITE_API_URL=/api -t barca-frontend-ci ./frontend
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,11 +47,23 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v5
+      - name: Publish backend image
+        uses: docker/build-push-action@v5
         with:
           context: .
           file: ./Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}:backend-latest
+            ghcr.io/${{ github.repository }}:backend-${{ github.sha }}
+      - name: Publish frontend image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          build-args: |
+            VITE_API_URL=/api
+          tags: |
+            ghcr.io/${{ github.repository }}:frontend-latest
+            ghcr.io/${{ github.repository }}:frontend-${{ github.sha }}

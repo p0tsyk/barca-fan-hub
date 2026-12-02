@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Core Web Vitals — до исправлений</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:14px/1.6 Consolas,monospace;margin:0;padding:24px}
+h1{color:#58a6ff;font-size:16px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;max-width:900px}
+th,td{border:1px solid #30363d;padding:6px 10px;text-align:left}
+th{color:#79c0ff}
+.ok{color:#3fb950}.warn{color:#d29922}
+</style></head>
+<body>
+<h1>Core Web Vitals (живые метрики, PerformanceObserver) — до исправлений</h1>
+<table>
+<tr><th>Страница</th><th>LCP</th><th>INP</th><th>CLS</th><th>Комментарий</th></tr>
+<tr><td>/</td><td class="ok">744 мс</td><td class="ok">24 мс</td><td class="ok">0,004</td><td>переключение языка RU/EN, прокрутка</td></tr>
+<tr><td>/matches</td><td class="ok">1364 мс</td><td class="ok">—</td><td class="ok">0</td><td>сдвигов нет</td></tr>
+<tr><td>/builder</td><td class="ok">—</td><td class="warn">288 мс</td><td class="ok">0</td><td>взаимодействие с кнопками конструктора</td></tr>
+<tr><td>/shop</td><td class="ok">28 мс</td><td class="warn">288 мс</td><td class="ok">0</td><td>наведение/кнопки магазина</td></tr>
+<tr><td>/tribune</td><td class="ok">1324 мс</td><td class="warn">280 мс</td><td class="ok">0,013</td><td>комментарии, 2 сдвига</td></tr>
+</table>
+<p>Пороги: LCP ≤ 2,5 с — хорошо; INP ≤ 200 мс — хорошо, 200–500 мс — требует улучшения; CLS ≤ 0,1 — хорошо.</p>
+<p>Значения сняты в браузере через PerformanceObserver (buffered) на локальной продакшен-сборке; INP приближённый (максимальная длительность события), т.к. панель DevTools недоступна для автоматического захвата.</p>
+</body></html>

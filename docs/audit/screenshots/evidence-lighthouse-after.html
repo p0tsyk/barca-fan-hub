@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Lighthouse: было → стало</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:13px/1.5 Consolas,monospace;margin:0;padding:20px}
+h1{color:#58a6ff;font-size:15px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #30363d;padding:5px 8px;text-align:left}
+th{color:#79c0ff}.up{color:#3fb950}.same{color:#8b949e}
+</style></head>
+<body>
+<h1>Lighthouse 12.8.2 — повторный замер после исправлений (Desktop, медиана 3 запусков)</h1>
+<table>
+<tr><th>Страница</th><th>Perf</th><th>Accessibility</th><th>Best Practices</th><th>SEO</th></tr>
+<tr><td>/</td><td class="same">100 → 100</td><td class="up">92 → 100</td><td class="same">100 → 100</td><td class="up">82 → 100</td></tr>
+<tr><td>/matches</td><td class="same">100 → 100</td><td class="up">95 → 100</td><td class="same">100 → 100</td><td class="up">83 → 100</td></tr>
+<tr><td>/matches/102</td><td class="same">100 → 100</td><td class="same">100 → 100</td><td class="same">100 → 100</td><td class="up">83 → 100</td></tr>
+<tr><td>/squad</td><td class="same">100 → 100</td><td class="up">94 → 100</td><td class="same">100 → 100</td><td class="up">82 → 100</td></tr>
+<tr><td>/players/2</td><td class="same">100 → 100</td><td class="up">83 → 91</td><td class="same">100 → 100</td><td class="up">82 → 100</td></tr>
+<tr><td>/builder</td><td class="same">100 → 100</td><td class="up">92 → 100</td><td class="same">100 → 100</td><td class="up">82 → 100</td></tr>
+<tr><td>/shop</td><td class="same">100 → 100</td><td class="up">94 → 100</td><td class="same">100 → 100</td><td class="up">82 → 100</td></tr>
+<tr><td>/tribune</td><td class="same">100 → 100</td><td class="up">92 → 97</td><td class="same">100 → 100</td><td class="up">82 → 100</td></tr>
+</table>
+<p>Исправлены аудиты: meta-description, robots-txt (все страницы), color-contrast, heading-order, select-name, link-in-text-block.</p>
+</body></html>

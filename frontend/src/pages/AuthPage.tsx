@@ -36,7 +36,7 @@ export default function AuthPage() {
           onChange={(e) => setEmail(e.target.value)} required />
         <input className="input" type="password" placeholder={t("auth_password")}
           value={password} onChange={(e) => setPassword(e.target.value)} required />
-        {error && <p style={{ color: "#F04438", margin: 0 }}>{error}</p>}
+        {error && <p style={{ color: "#B42318", margin: 0 }}>{error}</p>}
         <button className="btn" type="submit">
           {mode === "login" ? t("auth_submit_login") : t("auth_submit_register")}
         </button>

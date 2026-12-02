@@ -51,7 +51,7 @@ export default function Cart() {
   return (
     <>
       <h1>{t("cart_title")}</h1>
-      {notice && <p style={{ color: "#12B76A" }}>{notice}</p>}
+      {notice && <p style={{ color: "#067647" }}>{notice}</p>}
       {items.length === 0 && !notice && <p className="muted">{t("cart_empty")}</p>}
       {items.map((i) => (
         <article key={i.variantId} className="card" style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -59,19 +59,19 @@ export default function Cart() {
             <strong>{i.name}</strong>
             <p className="muted" style={{ margin: "2px 0 0" }}>{t("cart_size")} {i.size} · {i.price.toFixed(2)} €</p>
           </div>
-          <button className="btn" style={{ background: "#667085", padding: "4px 10px" }}
+          <button className="btn" style={{ background: "#475467", padding: "4px 10px" }}
             onClick={() => setQty(i.variantId, i.qty - 1)}>−</button>
           <span style={{ minWidth: 24, textAlign: "center" }}>{i.qty}</span>
-          <button className="btn" style={{ background: "#667085", padding: "4px 10px" }}
+          <button className="btn" style={{ background: "#475467", padding: "4px 10px" }}
             onClick={() => setQty(i.variantId, i.qty + 1)}>+</button>
-          <button className="btn" style={{ background: "#F04438", padding: "4px 10px" }}
+          <button className="btn" style={{ background: "#B42318", padding: "4px 10px" }}
             onClick={() => remove(i.variantId)}>✕</button>
         </article>
       ))}
       {items.length > 0 && (
         <div className="card" style={{ maxWidth: 420 }}>
           <p style={{ margin: "0 0 8px" }}>{t("cart_items")}: <strong>{subtotal.toFixed(2)} €</strong></p>
-          <select className="input" value={regionId} onChange={(e) => setRegionId(Number(e.target.value))}>
+          <select aria-label="Регион доставки" className="input" value={regionId} onChange={(e) => setRegionId(Number(e.target.value))}>
             {regions.map((r) => (
               <option key={r.id} value={r.id}>{r.region} — {t("cart_delivery")} {r.base_price.toFixed(2)} €</option>
             ))}
@@ -79,7 +79,7 @@ export default function Cart() {
           <p style={{ margin: "8px 0" }}>{t("cart_total")}: <strong>{total.toFixed(2)} €</strong></p>
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn" onClick={checkout}>{t("cart_checkout")}</button>
-            <button className="btn" style={{ background: "#667085" }} onClick={clear}>{t("cart_clear")}</button>
+            <button className="btn" style={{ background: "#475467" }} onClick={clear}>{t("cart_clear")}</button>
           </div>
         </div>
       )}

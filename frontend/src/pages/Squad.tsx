@@ -46,7 +46,7 @@ export default function Squad() {
                 </span>
               </div>
               {p.status === "injured" && (
-                <span className="badge" style={{ background: "#F04438" }}>{t("squad_injured")}</span>
+                <span className="badge" style={{ background: "#B42318" }}>{t("squad_injured")}</span>
               )}
             </article>
           </Link>

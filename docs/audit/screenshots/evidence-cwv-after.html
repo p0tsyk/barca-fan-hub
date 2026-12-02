@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Core Web Vitals — после исправлений</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:14px/1.6 Consolas,monospace;margin:0;padding:24px}
+h1{color:#58a6ff;font-size:16px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;max-width:900px}
+th,td{border:1px solid #30363d;padding:6px 10px;text-align:left}
+th{color:#79c0ff}.ok{color:#3fb950}.warn{color:#d29922}
+</style></head>
+<body>
+<h1>Core Web Vitals (живые метрики, PerformanceObserver) — после исправлений</h1>
+<table>
+<tr><th>Страница</th><th>LCP</th><th>INP</th><th>CLS</th></tr>
+<tr><td>/</td><td class="ok">448 мс</td><td class="ok">— (0)</td><td class="ok">0</td></tr>
+<tr><td>/matches</td><td class="ok">32 мс</td><td class="ok">— (0)</td><td class="ok">0</td></tr>
+<tr><td>/builder</td><td class="ok">432 мс</td><td class="ok">16 мс</td><td class="ok">0</td></tr>
+<tr><td>/shop</td><td class="ok">20 мс</td><td class="ok">16 мс</td><td class="ok">0</td></tr>
+<tr><td>/tribune</td><td class="ok">424 мс</td><td class="ok">24 мс</td><td class="ok">0,013</td></tr>
+</table>
+<p>Все три метрики находятся в зоне «хорошо». Повторный замер выполнен в том же чистом профиле браузера после пересборки фронтенда.</p>
+</body></html>

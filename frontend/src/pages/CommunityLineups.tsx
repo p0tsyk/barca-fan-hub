@@ -51,7 +51,7 @@ export default function CommunityLineups() {
           <button
             className="btn"
             disabled={!username}
-            style={{ background: liked[l.id] ? "#A50044" : "#667085", padding: "8px 14px" }}
+            style={{ background: liked[l.id] ? "#A50044" : "#475467", padding: "8px 14px" }}
             onClick={() => toggleLike(l.id)}
           >
             ♥ {l.likes_count}

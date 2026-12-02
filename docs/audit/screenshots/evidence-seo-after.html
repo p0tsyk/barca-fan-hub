@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Метатеги и файлы SEO — после исправлений</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:14px/1.6 Consolas,monospace;margin:0;padding:24px}
+h1{color:#58a6ff;font-size:16px;margin:0 0 8px}
+h2{color:#79c0ff;font-size:14px;margin:18px 0 6px}
+pre{margin:0;white-space:pre-wrap}
+.ok{color:#3fb950}.key{color:#7ee787}
+</style></head>
+<body>
+<h1>Проверка исходного HTML, robots.txt и sitemap.xml после исправлений</h1>
+<h2>https://barca-fan-hub.localhost/ (view-source)</h2>
+<pre>&lt;<span class="key">html lang</span>="<span class="ok">ru</span>"&gt;
+&lt;<span class="key">meta name</span>="description" <span class="key">content</span>="Barça Fan Hub — фанатская платформа болельщиков ФК «Барселона»: новости клуба, результаты матчей, состав команды, конструктор стартового состава и магазин." /&gt;
+&lt;<span class="key">title</span>&gt;Barça Fan Hub — новости, матчи и состав ФК «Барселона»&lt;/title&gt;</pre>
+<h2>/robots.txt (text/plain)</h2>
+<pre>User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /cart
+Disallow: /my-orders
+Disallow: /my-lineups
+
+Sitemap: https://barca-fan-hub.localhost/sitemap.xml</pre>
+<h2>/sitemap.xml (text/xml)</h2>
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  8 URL: /, /matches, /squad, /builder, /shop, /tribune,
+         /matches/102, /players/2
+&lt;/urlset&gt;</pre>
+<h2>/login</h2>
+<pre>HTTP/1.1 200 OK
+<span class="key">X-Robots-Tag:</span> <span class="ok">noindex, nofollow</span></pre>
+</body></html>

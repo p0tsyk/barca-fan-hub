@@ -53,6 +53,7 @@ export default function MatchDetails() {
 
   return (
     <>
+      <h1 style={{ margin: "0 0 16px", fontSize: 28 }}>{match.home_team} — {match.away_team}</h1>
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 40, marginBottom: 8 }}>
         <div style={{ textAlign: "center", width: 160 }}>
           {match.home_team_logo && (
@@ -64,7 +65,7 @@ export default function MatchDetails() {
           {isFinished ? (
             <div style={{ fontSize: 42, fontWeight: 800, color: "#A50044" }}>{match.home_score} : {match.away_score}</div>
           ) : (
-            <div style={{ fontSize: 26, fontWeight: 800, color: "#667085" }}>vs</div>
+            <div style={{ fontSize: 26, fontWeight: 800, color: "#475467" }}>vs</div>
           )}
         </div>
         <div style={{ textAlign: "center", width: 160 }}>
@@ -81,7 +82,7 @@ export default function MatchDetails() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <div>
           <h2>{t("md_mvp")}</h2>
-          {notice && <p style={{ color: "#12B76A", marginBottom: 16 }}>{notice}</p>}
+          {notice && <p style={{ color: "#067647", marginBottom: 16 }}>{notice}</p>}
           {!isFinished && <p className="muted">{t("md_vote_opens")}</p>}
           {isFinished && (
             <>
@@ -89,6 +90,7 @@ export default function MatchDetails() {
               <div style={{ marginBottom: 16 }}>
                 <label className="muted" style={{ fontSize: 13 }}>{t("md_player")}:</label>
                 <select
+                  aria-label={t("md_player")}
                   className="input"
                   value={selectedPlayer ?? ""}
                   onChange={(e) => setSelectedPlayer(Number(e.target.value))}
@@ -134,7 +136,7 @@ export default function MatchDetails() {
                 </div>
               </div>
               <div style={{ marginTop: 8, background: "#E4E7EC", borderRadius: 4, overflow: "hidden" }}>
-                <div style={{ width: `${(v.vote_count / maxVotes) * 100}%`, height: 8, background: idx === 0 ? "#A50044" : "#667085" }} />
+                <div style={{ width: `${(v.vote_count / maxVotes) * 100}%`, height: 8, background: idx === 0 ? "#A50044" : "#475467" }} />
               </div>
             </div>
           ))}

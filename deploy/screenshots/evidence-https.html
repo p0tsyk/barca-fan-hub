@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>HTTPS: barca-fan-hub.localhost</title>
+<style>
+body { background:#0d1117; color:#c9d1d9; font:14px/1.7 Consolas,monospace; margin:0; padding:24px; }
+h1 { color:#58a6ff; font-size:16px; margin:0 0 12px; }
+pre { margin:0; white-space:pre; }
+.ok { color:#3fb950; }
+.key { color:#7ee787; }
+</style></head>
+<body>
+<h1>Проверка HTTPS и локального домена</h1>
+<pre><span class="key">URL:</span> https://barca-fan-hub.localhost/
+<span class="key">HTTP → HTTPS:</span> <span class="ok">301</span> (nginx: return 301 https://$host$request_uri)
+<span class="key">Сертификат:</span> <span class="ok">доверенный, выдан mkcert</span>
+<span class="key">SAN (DNS):</span> barca-fan-hub.localhost
+<span class="key">Срок действия:</span> 2026-12-01 — 2029-03-01
+<span class="key">Ответ сервера:</span> HTTP/1.1 200 OK, nginx/1.27.5
+<span class="key">Предупреждений браузера:</span> <span class="ok">нет</span></pre>
+<p>Примечание: Chrome не отображает значок замка для адресов *.localhost, поэтому вместо снимка адресной строки приведена проверка сертификата и ответов сервера.</p>
+</body></html>

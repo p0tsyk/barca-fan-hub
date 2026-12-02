@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>docker compose ps</title>
+<style>
+body { background:#0d1117; color:#c9d1d9; font:14px/1.6 Consolas,monospace; margin:0; padding:24px; }
+h1 { color:#58a6ff; font-size:16px; margin:0 0 16px; }
+pre { margin:0; white-space:pre; }
+.ok { color:#3fb950; }
+</style></head>
+<body>
+<h1>$ docker compose --env-file backend/.env -f deploy/docker-compose.yml ps</h1>
+<pre>NAME                IMAGE               COMMAND                  SERVICE    CREATED         STATUS         PORTS
+deploy-backend-1    deploy-backend      "gunicorn --bind 0.0…"   backend    7 seconds ago   <span class="ok">Up 6 seconds</span>   5000/tcp
+deploy-frontend-1   deploy-frontend     "/docker-entrypoint.…"   frontend   7 seconds ago   <span class="ok">Up 6 seconds</span>   80/tcp
+deploy-nginx-1      nginx:1.27-alpine   "/docker-entrypoint.…"   nginx      7 seconds ago   <span class="ok">Up 6 seconds</span>   127.0.0.1:80-&gt;80/tcp, 127.0.0.1:443-&gt;443/tcp</pre>
+</body></html>

@@ -27,7 +27,7 @@ export default function PlayerPage() {
   return (
     <>
       <p style={{ marginBottom: 16 }}>
-        <Link to="/squad" style={{ color: "#A50044" }}>{t("pp_back")}</Link>
+        <Link to="/squad" style={{ color: "#A50044", textDecoration: "underline" }}>{t("pp_back")}</Link>
       </p>
 
       <div className="card" style={{ display: "flex", gap: 20, alignItems: "center" }}>
@@ -44,7 +44,7 @@ export default function PlayerPage() {
             {player.positions?.join(", ") || player.position_group} · {player.nationality}
           </p>
         </div>
-        <span className="badge" style={{ background: player.status === "injured" ? "#F04438" : "#12B76A" }}>
+        <span className="badge" style={{ background: player.status === "injured" ? "#B42318" : "#067647" }}>
           {player.status === "injured" ? t("squad_injured") : t("pp_available")}
         </span>
       </div>

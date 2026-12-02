@@ -55,7 +55,7 @@ export default function MyLineups() {
     <>
       <h1>{t("nav_my_lineups")}</h1>
       {error && (
-        <p style={{ color: "#F04438" }}>
+        <p style={{ color: "#B42318" }}>
           {error}. <Link to="/login" style={{ color: "#A50044" }}>{t("ml_login_again")}</Link>
         </p>
       )}
@@ -76,10 +76,10 @@ export default function MyLineups() {
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <span className="badge" style={{ background: l.is_public ? "#12B76A" : "#667085" }}>
+            <span className="badge" style={{ background: l.is_public ? "#067647" : "#475467" }}>
               {l.is_public ? t("ml_public") : t("ml_private")}
             </span>
-            <button className="btn" style={{ background: "#F04438", padding: "6px 12px" }} onClick={() => remove(l.id)}>
+            <button className="btn" style={{ background: "#B42318", padding: "6px 12px" }} onClick={() => remove(l.id)}>
               {t("ml_delete")}
             </button>
           </div>

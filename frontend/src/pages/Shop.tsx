@@ -33,7 +33,7 @@ export default function Shop() {
   return (
     <>
       <h1>{t("shop_title")}</h1>
-      {notice && <p style={{ color: "#12B76A" }}>{notice}</p>}
+      {notice && <p style={{ color: "#067647" }}>{notice}</p>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
         {products.map((p) => {
           const selected = sizes[p.id] ?? p.variants.find((v) => v.stock > 0)?.id ?? "";
@@ -42,7 +42,7 @@ export default function Shop() {
               <strong>{p.name}</strong>
               <p className="muted" style={{ margin: 0 }}>{p.description}</p>
               <div style={{ fontSize: 18, fontWeight: 800, color: "#A50044" }}>{p.price.toFixed(2)} €</div>
-              <select className="input" value={selected}
+              <select aria-label="Размер товара" className="input" value={selected}
                 onChange={(e) => setSizes((s) => ({ ...s, [p.id]: Number(e.target.value) }))}>
                 {p.variants.map((v) => (
                   <option key={v.id} value={v.id} disabled={v.stock === 0}>

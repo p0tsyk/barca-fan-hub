@@ -47,7 +47,7 @@ export default function MyOrders() {
     <>
       <h1>{t("nav_my_orders")}</h1>
       {error && (
-        <p style={{ color: "#F04438" }}>
+        <p style={{ color: "#B42318" }}>
           {error}. <Link to="/login" style={{ color: "#A50044" }}>{t("ml_login_again")}</Link>
         </p>
       )}
@@ -57,7 +57,7 @@ export default function MyOrders() {
         <article key={o.id} className="card">
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <strong>{t("mo_order")} {o.tracking_number ?? `#${o.id}`}</strong>
-            <span className="badge" style={{ background: o.status === "created" ? "#2E90FA" : "#12B76A" }}>
+            <span className="badge" style={{ background: o.status === "created" ? "#175CD3" : "#067647" }}>
               {o.status}
             </span>
           </div>

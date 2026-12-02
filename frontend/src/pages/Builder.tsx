@@ -226,11 +226,11 @@ export default function Builder() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <h1 style={{ margin: 0 }}>{t("nav_builder")}</h1>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <select className="input" value={formation}
+          <select aria-label="Схема расстановки" className="input" value={formation}
             onChange={(e) => { setFormation(e.target.value); setAssign({}); }}>
             {Object.keys(FORMATIONS).map((f) => <option key={f}>{f}</option>)}
           </select>
-          <button className="btn" style={{ background: "#667085" }} onClick={() => setAssign({})}>
+          <button className="btn" style={{ background: "#475467" }} onClick={() => setAssign({})}>
             {t("builder_reset")}
           </button>
           <button className="btn" onClick={save}>{t("builder_save")}</button>
@@ -249,7 +249,7 @@ export default function Builder() {
             const hovered = hoverSlot === s.key && drag !== null;
             const ok = hovered && dragPlayer ? isCompatible(s, dragPlayer) : false;
             const outlined = hovered || (selectedPlayer !== null && !p && isCompatible(s, selectedPlayer));
-            const outlineColor = hovered ? (ok ? "#12B76A" : "#F04438") : "#12B76A";
+            const outlineColor = hovered ? (ok ? "#067647" : "#B42318") : "#067647";
             return (
               <div
                 key={s.key}
@@ -275,7 +275,7 @@ export default function Builder() {
           })}
         </div>
         <aside>
-          <h3 style={{ marginTop: 0 }}>{t("builder_bench")} ({bench.length})</h3>
+          <h2 style={{ marginTop: 0, fontSize: 20 }}>{t("builder_bench")} ({bench.length})</h2>
           {selectedPlayer && (
             <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>
               {t("builder_selected")}: <strong>{selectedPlayer.name}</strong> · {selectedPlayer.positions?.join(", ") || selectedPlayer.position_group}

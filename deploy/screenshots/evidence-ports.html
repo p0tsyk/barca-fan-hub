@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Порты контейнеров</title>
+<style>
+body { background:#0d1117; color:#c9d1d9; font:14px/1.7 Consolas,monospace; margin:0; padding:24px; }
+h1 { color:#58a6ff; font-size:16px; margin:0 0 12px; }
+pre { margin:0; white-space:pre; }
+.ok { color:#3fb950; }
+</style></head>
+<body>
+<h1>$ docker ps --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'</h1>
+<pre>NAMES               PORTS                                          STATUS
+deploy-nginx-1      <span class="ok">127.0.0.1:80-&gt;80/tcp, 127.0.0.1:443-&gt;443/tcp</span>   Up
+deploy-frontend-1   80/tcp                                         Up
+deploy-backend-1    5000/tcp                                       Up</pre>
+<p>Снаружи доступны только порты nginx, и только на адресе 127.0.0.1 (не в локальной сети).</p>
+</body></html>

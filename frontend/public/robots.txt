@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /cart
+Disallow: /my-orders
+Disallow: /my-lineups
+
+Sitemap: https://barca-fan-hub.localhost/sitemap.xml

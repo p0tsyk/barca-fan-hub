@@ -10,7 +10,7 @@ type Post = {
 };
 
 const TIER_COLORS: Record<number, string> = {
-  1: "#12B76A", 2: "#2E90FA", 3: "#EAB308", 4: "#F97316", 5: "#EF4444",
+  1: "#067647", 2: "#175CD3", 3: "#854D0E", 4: "#C2410C", 5: "#B42318",
 };
 
 export default function Tribune() {
@@ -63,14 +63,14 @@ export default function Tribune() {
         const tier = src.tier ?? (p as any).tier ?? 3;
         return (
           <article key={p.id} className="card">
-            <h3 style={{ margin: "0 0 8px" }}>{p.title}</h3>
+            <h2 style={{ margin: "0 0 8px", fontSize: 20 }}>{p.title}</h2>
             <p style={{ margin: "0 0 8px" }}>
-              <span className="badge" style={{ background: TIER_COLORS[tier] ?? "#667085" }}>Tier {tier}</span>{" "}
+              <span className="badge" style={{ background: TIER_COLORS[tier] ?? "#475467" }}>Tier {tier}</span>{" "}
               <span className="muted" style={{ fontSize: 13 }}>{name} · {p.post_type}</span>
             </p>
             <p className="muted" style={{ margin: "0 0 12px" }}>{p.content}</p>
             <h4 style={{ margin: "0 0 8px" }}>{t("comments_title")}</h4>
-            <button className="btn" style={{ background: "#667085", padding: "6px 12px" }} onClick={() => toggleComments(p.id)}>
+            <button className="btn" style={{ background: "#475467", padding: "6px 12px" }} onClick={() => toggleComments(p.id)}>
               {open[p.id] ? t("comments_hide") : t("comments_show")}
             </button>
             {open[p.id] && (
