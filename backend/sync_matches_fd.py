@@ -38,7 +38,7 @@ def norm(name):
 def fetch(path):
     req = urllib.request.Request(
         API + path, headers={"X-Auth-Token": os.getenv("FOOTBALL_DATA_KEY", "").strip()})
-            with urllib.request.urlopen(req, timeout=20) as r:
+    with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
 

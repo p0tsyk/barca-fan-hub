@@ -8,6 +8,13 @@ from app.models import Post, Source
 import html as _html
 import re
 
+
+def clean_text(s):
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    s = _html.unescape(s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 app = create_app()
 
 BARCA_KEYWORDS = [
@@ -38,7 +45,8 @@ def fetch_items(url, limit=8):
         desc = (item.findtext("description") or "").strip()
         link = (item.findtext("link") or "").strip()
         if title:
-            items.append((title, clean_text(desc) or title))        if len(items) >= limit:
+            items.append((title, clean_text(desc) or title))
+        if len(items) >= limit:
             break
     return items
 
@@ -71,8 +79,3 @@ with app.app_context():
         print(f"✓ {name}: проверено")
     db.session.commit()
     print(f"Добавлено новостей: {added}")
-    
-    def clean_text(s):
-    s = re.sub(r"<[^>]+>", " ", s or "")
-    s = _html.unescape(s)
-    return re.sub(r"\s+", " ", s).strip()
