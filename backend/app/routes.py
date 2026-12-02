@@ -331,13 +331,22 @@ def _lineup_dict(l, with_items=False):
 
 
 def _order_dict(o):
+    items = []
+    for i in o.items:
+        # У OrderItem есть только variant_id, связи variant в модели нет:
+        # получаем вариант через сессию, чтобы не было AttributeError.
+        variant = db.session.get(ProductVariant, i.variant_id)
+        product = variant.product if variant else None
+        items.append({
+            "product": product.name if product else None,
+            "size": variant.size if variant else None,
+            "quantity": i.quantity,
+            "price": float(i.price_at_purchase),
+        })
     return {"id": o.id, "status": o.status,
             "tracking_number": o.tracking_number,
             "delivery_price": float(o.delivery_price),
             "total_price": float(o.total_price),
             "created_at": str(o.created_at),
             "region": o.region.region if o.region else None,
-            "items": [{"product": i.variant.product.name if i.variant and i.variant.product else None,
-                       "size": i.variant.size if i.variant else None,
-                       "quantity": i.quantity,
-                       "price": float(i.price_at_purchase)} for i in o.items]}
+            "items": items}
