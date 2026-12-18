@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 import { useLang } from "../i18n";
 
 type OrderItem = { product: string | null; size: string | null; quantity: number; price: number };
@@ -11,7 +11,7 @@ type Order = {
 };
 
 export default function MyOrders() {
-  const { username, logout } = useAuth();
+  const { username } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -20,17 +20,16 @@ export default function MyOrders() {
 
   useEffect(() => {
     if (!username) { setLoading(false); return; }
-    const token = localStorage.getItem("token");
-    fetch("/api/orders", { headers: { Authorization: `Bearer ${token}` } })
+    authFetch("/api/orders")
       .then(async (r) => {
         const d = await r.json().catch(() => null);
-        if (r.status === 401) { logout(); navigate("/login"); return; }
+        if (r.status === 401) { navigate("/login"); return; }
         if (!r.ok || !Array.isArray(d)) throw new Error(t("mo_load_error"));
         setOrders(d as Order[]);
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [username, logout, navigate, t]);
+  }, [username, navigate, t]);
 
   if (!username) {
     return (

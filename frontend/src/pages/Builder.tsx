@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 import { useLang } from "../i18n";
 
 type Player = {
@@ -204,10 +204,9 @@ export default function Builder() {
       setNotice(t("builder_need11"));
       return;
     }
-    const token = localStorage.getItem("token");
-    const r = await fetch("/api/lineups", {
+    const r = await authFetch("/api/lineups", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ formation, title: `Мой ${formation}`, slots: assign }),
     });
     if (!r.ok) {

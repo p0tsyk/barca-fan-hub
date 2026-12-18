@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 import { useLang } from "../i18n";
 
 type CommentT = { id: number; content: string; created_at: string; author: string };
@@ -15,7 +15,7 @@ const TIER_COLORS: Record<number, string> = {
 
 export default function Tribune() {
   const { t } = useLang();
-  const { username, token } = useAuth();
+  const { username } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const [comments, setComments] = useState<Record<number, CommentT[]>>({});
@@ -41,9 +41,9 @@ export default function Tribune() {
   const send = async (postId: number) => {
     const text = (drafts[postId] || "").trim();
     if (!text || !username) return;
-    const r = await fetch(`/api/posts/${postId}/comments`, {
+    const r = await authFetch(`/api/posts/${postId}/comments`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content: text }),
     });
     if (r.ok) {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 
 type Lineup = {
   id: number; title: string | null; formation: string; author: string | null;
@@ -7,7 +7,7 @@ type Lineup = {
 };
 
 export default function CommunityLineups() {
-  const { username, token } = useAuth();
+  const { username } = useAuth();
   const [lineups, setLineups] = useState<Lineup[]>([]);
   const [liked, setLiked] = useState<Record<number, boolean>>({});
 
@@ -17,9 +17,8 @@ export default function CommunityLineups() {
 
   const toggleLike = async (id: number) => {
     if (!username) return;
-    const r = await fetch(`/api/lineups/${id}/like`, {
+    const r = await authFetch(`/api/lineups/${id}/like`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
     });
     if (r.ok) {
       const d = await r.json();

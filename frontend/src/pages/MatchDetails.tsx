@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 import { pluralVotes, useLang } from "../i18n";
 
 type Match = {
@@ -15,7 +15,7 @@ type VoteResult = { player_id: number; name: string; shirt_number: number; avg_r
 
 export default function MatchDetails() {
   const { id } = useParams<{ id: string }>();
-  const { username, token } = useAuth();
+  const { username } = useAuth();
   const { lang, t } = useLang();
   const [match, setMatch] = useState<Match | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -34,9 +34,9 @@ export default function MatchDetails() {
   const submitVote = async () => {
     if (!username) { setNotice(t("md_login_to_vote")); return; }
     if (!selectedPlayer) { setNotice(t("md_choose_player")); return; }
-    const r = await fetch(`/api/matches/${id}/vote`, {
+    const r = await authFetch(`/api/matches/${id}/vote`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ player_id: selectedPlayer, rating }),
     });
     const d = await r.json();

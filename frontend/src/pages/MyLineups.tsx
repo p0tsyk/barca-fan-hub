@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 import { useLang } from "../i18n";
 
 type Lineup = {
@@ -9,7 +9,7 @@ type Lineup = {
 };
 
 export default function MyLineups() {
-  const { username, logout } = useAuth();
+  const { username } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
   const [lineups, setLineups] = useState<Lineup[]>([]);
@@ -18,24 +18,19 @@ export default function MyLineups() {
 
   useEffect(() => {
     if (!username) { setLoading(false); return; }
-    const token = localStorage.getItem("token");
-    fetch("/api/lineups", { headers: { Authorization: `Bearer ${token}` } })
+    authFetch("/api/lineups")
       .then(async (r) => {
         const d = await r.json().catch(() => null);
-        if (r.status === 401) { logout(); navigate("/login"); return; }
+        if (r.status === 401) { navigate("/login"); return; }
         if (!r.ok || !Array.isArray(d)) throw new Error(t("ml_load_error"));
         setLineups(d as Lineup[]);
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [username, logout, navigate, t]);
+  }, [username, navigate, t]);
 
   const remove = async (id: number) => {
-    const token = localStorage.getItem("token");
-    const r = await fetch(`/api/lineups/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const r = await authFetch(`/api/lineups/${id}`, { method: "DELETE" });
     if (r.ok) setLineups((prev) => prev.filter((l) => l.id !== id));
     else setError(t("ml_delete_error"));
   };

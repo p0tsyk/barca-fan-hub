@@ -10,14 +10,14 @@ Unofficial fan platform for FC Barcelona supporters (educational project). Пр�
 - Match center: fixtures, results, squads, voting
 - Squad catalog + lineup builder + community lineups
 - Fan shop with cart, delivery regions and orders
-- RU/EN interface and server-side JWT authentication
+- RU/EN interface and JWT authentication (access + refresh)
 
 ## Stack
 
 - Backend: Python 3.12, Flask 3, SQLAlchemy, Gunicorn
 - Database: Supabase PostgreSQL (облачная БД, отдельного сервиса `db` нет)
 - Frontend: React 19, TypeScript, Vite 8, React Router 7 (CSR)
-- Auth: собственная реализация JWT (HS256) в `backend/app/auth.py`, TTL 24 часа
+- Auth: JWT (PyJWT, HS256) в `backend/app/auth.py`: access 30 мин + refresh 14 дней с ротацией и отзывом, `get_current_user` и проверка ролей
 - Deploy: Docker Compose, nginx как reverse proxy, HTTPS с локальным сертификатом mkcert
 - CI/CD: GitHub Actions, образы публикуются в GitHub Container Registry
 
@@ -48,6 +48,7 @@ Unofficial fan platform for FC Barcelona supporters (educational project). Пр�
 
 ## Documentation
 
+- [JWT-аутентификация: задание, эндпоинты, тесты](backend/README.md)
 - [Отчёт по занятию 18 — деплой](deploy/README.md)
 - [Отчёт по занятию 20 — SEO и аналитика](docs/audit/README.md)
 - [Скриншоты и HTML-отчёты Lighthouse](docs/audit/)

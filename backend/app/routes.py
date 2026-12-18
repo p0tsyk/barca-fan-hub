@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from .auth import require_auth
+from .auth import get_current_user, require_role
 from .extensions import db
 from .models import (Comment, DeliveryRegion, Lineup, LineupItem, LineupLike,
                      Match, MatchVote, Order, OrderItem, Player, Post,
@@ -12,6 +12,16 @@ api = Blueprint("api", __name__)
 @api.get("/health")
 def health():
     return jsonify({"status": "ok"})
+
+
+@api.get("/users")
+@get_current_user
+@require_role("admin")
+def list_users():
+    """Пример защищённого эндпоинта с проверкой роли (403 без прав)."""
+    users = User.query.order_by(User.id).all()
+    return jsonify([{"id": u.id, "username": u.username,
+                     "role": u.role, "is_active": u.is_active} for u in users])
 
 
 @api.get("/posts")
@@ -41,7 +51,7 @@ def get_comments(post_id):
 
 
 @api.post("/posts/<int:post_id>/comments")
-@require_auth
+@get_current_user
 def add_comment(post_id):
     data = request.get_json(silent=True) or {}
     content = (data.get("content") or "").strip()
@@ -113,7 +123,7 @@ def get_votes(mid):
 
 
 @api.post("/matches/<int:mid>/vote")
-@require_auth
+@get_current_user
 def vote_player(mid):
     data = request.get_json(silent=True) or {}
     player_id = data.get("player_id")
@@ -184,7 +194,7 @@ def list_regions():
 
 
 @api.post("/orders")
-@require_auth
+@get_current_user
 def create_order():
     data = request.get_json(silent=True) or {}
     raw_items = data.get("items") or []
@@ -225,7 +235,7 @@ def create_order():
 
 
 @api.get("/orders")
-@require_auth
+@get_current_user
 def my_orders():
     orders = Order.query.filter_by(user_id=request.user_id).order_by(
         Order.created_at.desc()).all()
@@ -233,7 +243,7 @@ def my_orders():
 
 
 @api.post("/lineups")
-@require_auth
+@get_current_user
 def create_lineup():
     data = request.get_json(silent=True) or {}
     formation = data.get("formation") or "4-3-3"
@@ -264,7 +274,7 @@ def create_lineup():
 
 
 @api.get("/lineups")
-@require_auth
+@get_current_user
 def my_lineups():
     items = Lineup.query.filter_by(user_id=request.user_id).order_by(
         Lineup.created_at.desc()).all()
@@ -285,7 +295,7 @@ def get_lineup(lid):
 
 
 @api.delete("/lineups/<int:lid>")
-@require_auth
+@get_current_user
 def delete_lineup(lid):
     l = Lineup.query.get_or_404(lid)
     if l.user_id != request.user_id:
@@ -296,7 +306,7 @@ def delete_lineup(lid):
 
 
 @api.post("/lineups/<int:lid>/like")
-@require_auth
+@get_current_user
 def like_lineup(lid):
     lineup = Lineup.query.get_or_404(lid)
     existing = LineupLike.query.filter_by(

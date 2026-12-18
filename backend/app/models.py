@@ -9,6 +9,21 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="user")
     reputation = db.Column(db.Integer, nullable=False, default=0)
+    is_active = db.Column(db.Boolean, nullable=False, default=True,
+                          server_default=db.true())
+    created_at = db.Column(db.DateTime(timezone=True), server_default=db.func.now())
+
+
+class RefreshToken(db.Model):
+    """Отзываемый refresh-токен: в БД лежит только его SHA-256 хеш."""
+    __tablename__ = "refresh_tokens"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"),
+                        nullable=False, index=True)
+    token_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
+    expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    revoked = db.Column(db.Boolean, nullable=False, default=False,
+                        server_default=db.false())
     created_at = db.Column(db.DateTime(timezone=True), server_default=db.func.now())
 
 

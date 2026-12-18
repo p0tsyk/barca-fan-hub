@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { authFetch, useAuth } from "../auth";
 import { useCart } from "../cart";
 import { useLang } from "../i18n";
 
@@ -30,10 +30,9 @@ export default function Cart() {
       navigate("/login");
       return;
     }
-    const token = localStorage.getItem("token");
-    const r = await fetch("/api/orders", {
+    const r = await authFetch("/api/orders", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         delivery_region_id: regionId,
         items: items.map((i) => ({ variant_id: i.variantId, quantity: i.qty })),
